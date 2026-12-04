@@ -1,9 +1,7 @@
+import { describe, expect, test } from "vitest";
 import { Configuration } from "../../../src/model";
 import { newSdkContext } from "../../../src/utils/context";
 
-/**
- * @group unit:context
- */
 describe("context.integrator", () => {
   test("must not be empty", () => {
     const configuration: Configuration = {

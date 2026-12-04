@@ -14,6 +14,12 @@ export default defineConfig([
     },
   },
   {
+    // form-data is imported with import = require(), as it exports a single value.
+    rules: {
+      "@typescript-eslint/no-require-imports": ["error", { allowAsImport: true }],
+    },
+  },
+  {
     // The generated API classes load their JSON schemas with require().
     files: ["src/v1/**/*.ts"],
     rules: {

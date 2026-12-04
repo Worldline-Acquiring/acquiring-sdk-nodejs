@@ -1,11 +1,8 @@
-import each from "jest-each";
+import { afterEach, describe, expect, test, vi } from "vitest";
 import * as headers from "../../../src/utils/headers";
 
-/**
- * @group unit:headers
- */
 describe("headers.isBinaryContent", () => {
-  const testData = [
+  const testData: [string | null | undefined, boolean][] = [
     [undefined, false],
     [null, false],
     ["", false],
@@ -15,17 +12,14 @@ describe("headers.isBinaryContent", () => {
     ["application/xml", false],
     ["application/octet-stream", true],
   ];
-  each(testData).test("when the input is '%s'", (contentType, expected) => {
+  test.each(testData)("when the input is '%s'", (contentType, expected) => {
     const result = headers.isBinaryContent(contentType);
     expect(result).toBe(expected);
   });
 });
 
-/**
- * @group unit:headers
- */
 describe("headers.isJSON", () => {
-  const testData = [
+  const testData: [string | null | undefined, boolean][] = [
     [undefined, true],
     [null, true],
     ["", false],
@@ -35,17 +29,14 @@ describe("headers.isJSON", () => {
     ["application/xml", false],
     ["application/octet-stream", false],
   ];
-  each(testData).test("when the input is '%s'", (contentType, expected) => {
+  test.each(testData)("when the input is '%s'", (contentType, expected) => {
     const result = headers.isJSON(contentType);
     expect(result).toBe(expected);
   });
 });
 
-/**
- * @group unit:headers
- */
 describe("headers.dispositionFilename", () => {
-  const testData = [
+  const testData: [string, string | null][] = [
     ["attachment; filename=testfile", "testfile"],
     ['attachment; filename="testfile"', "testfile"],
     ['attachment; filename="testfile', '"testfile'],
@@ -77,7 +68,7 @@ describe("headers.dispositionFilename", () => {
 
     ["", null],
   ];
-  each(testData).test("when the input has header value '%s'", (value, expected) => {
+  test.each(testData)("when the input has header value '%s'", (value, expected) => {
     const filename = headers.dispositionFilename({
       "content-disposition": value,
     });
@@ -90,16 +81,13 @@ describe("headers.dispositionFilename", () => {
   });
 });
 
-/**
- * @group unit:headers
- */
 describe("headers.contentLength", () => {
-  const testData = [
+  const testData: [string, number | string | null][] = [
     ["1234", 1234],
     ["s1234", "s1234"],
     ["", null],
   ];
-  each(testData).test("when the input has header value '%s'", (value, expected) => {
+  test.each(testData)("when the input has header value '%s'", (value, expected) => {
     const length = headers.contentLength({
       "content-length": value,
     });
@@ -119,16 +107,13 @@ describe("headers.contentLength", () => {
   });
 });
 
-/**
- * @group unit:headers
- */
 describe("headers.date", () => {
   afterEach(() => {
-    jest.useRealTimers();
+    vi.useRealTimers();
   });
 
   test("returns an HTTP date in GMT with zero-padded fields", () => {
-    jest.useFakeTimers({ now: new Date(Date.UTC(2026, 0, 5, 3, 4, 5)) });
+    vi.useFakeTimers({ now: new Date(Date.UTC(2026, 0, 5, 3, 4, 5)) });
     expect(headers.date()).toBe("Mon, 05 Jan 2026 03:04:05 GMT");
   });
 

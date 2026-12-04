@@ -1,12 +1,10 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
 
+import { describe, expect, test } from "vitest";
 import { randomUUID } from "crypto";
 import { assertSuccess } from "../../src";
 import { clientWithOAuth2Scopes, config } from "./init";
 
-/**
- * @group integration
- */
 describe("OAuth2 authentication", () => {
   const body = {
     operationId: randomUUID(),

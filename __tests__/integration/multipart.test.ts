@@ -1,3 +1,4 @@
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import * as http from "http";
 import { AddressInfo } from "net";
 import { Readable } from "stream";
@@ -11,8 +12,6 @@ import { newSdkContext } from "../../src/utils/context";
 
 const AUTHORIZATION = "Bearer test-token";
 const REQUEST_TIMEOUT_MS = 5000;
-
-jest.setTimeout(60 * 1000);
 
 interface MockResponse {
   status: number;
@@ -207,9 +206,6 @@ function toReadable(content: string | Buffer): Readable {
   return result;
 }
 
-/**
- * @group integration
- */
 describe("multipart", () => {
   let server: MockHttpServer;
   let sdkContext: SdkContext;
@@ -227,13 +223,13 @@ describe("multipart", () => {
       oauth2TokenUri: "http://127.0.0.1/unused",
       integrator: "Integration tests",
     });
-    jest.spyOn(sdkContext, "getAuthenticator").mockReturnValue({
+    vi.spyOn(sdkContext, "getAuthenticator").mockReturnValue({
       getAuthorization: () => Promise.resolve(AUTHORIZATION),
     });
   });
 
   afterEach(async () => {
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
     await server.stop();
   });
 

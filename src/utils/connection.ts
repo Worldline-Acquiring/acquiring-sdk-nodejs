@@ -1,7 +1,7 @@
 import * as http from "http";
 import * as https from "https";
 import { randomUUID } from "crypto";
-import * as FormData from "form-data";
+import FormData = require("form-data");
 import * as obfuscate from "../utils/obfuscate";
 import * as headers from "../utils/headers";
 import { ConnectionOptions, Logger, MultipartFormDataObject, ProxyConfiguration, SdkContext } from "../model";

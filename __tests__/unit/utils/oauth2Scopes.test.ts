@@ -1,8 +1,6 @@
+import { describe, expect, test } from "vitest";
 import { oauth2Scopes } from "../../../src";
 
-/**
- * @group unit
- */
 describe("OAuth2 scopes", () => {
   test("all", () => {
     const allScopes = oauth2Scopes.all();

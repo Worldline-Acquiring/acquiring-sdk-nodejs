@@ -1,14 +1,12 @@
+import { afterEach, describe, expect, test } from "vitest";
 import { Server } from "http";
 import { AddressInfo } from "net";
-import * as express from "express";
-import * as bodyParser from "body-parser";
+import express from "express";
+import bodyParser from "body-parser";
 import { OAuth2Authenticator } from "../../../src/utils/authentication";
 import { getAllScopes } from "../../../src/utils/oauth2Scopes";
 import { OAuth2Configuration } from "../../../src/model";
 
-/**
- * @group unit
- */
 describe("OAuth2 authentication", () => {
   let server: Server | undefined;
 
@@ -44,7 +42,7 @@ describe("OAuth2 authentication", () => {
       expect(authorization).toBe(`Bearer grant_type=client_credentials&client_id=clientId&client_secret=clientSecret&scope=${expectedScopes}`);
     });
 
-    test("multiple requests", (done) => {
+    test("multiple requests", async () => {
       let requestCount = 0;
 
       let returnResponse: () => void = () => setTimeout(() => returnResponse(), 100);
@@ -76,18 +74,13 @@ describe("OAuth2 authentication", () => {
       };
       const authenticator = new OAuth2Authenticator(configuration);
       const expectedScopes = getAllScopes().join(" ");
-      let authorizedCount = 0;
-      for (let i = 0; i < 10; i++) {
-        authenticator.getAuthorization("", "", "", [], "/operations").then((authorization) => {
-          expect(authorization).toBe(`Bearer grant_type=client_credentials&client_id=clientId&client_secret=clientSecret&scope=${expectedScopes}`);
-          expect(requestCount).toBe(1);
-          authorizedCount++;
-          if (authorizedCount === 10) {
-            done();
-          }
-        });
-      }
+      const authorizations = Array.from({ length: 10 }, () => authenticator.getAuthorization("", "", "", [], "/operations"));
       returnResponse();
+
+      for (const authorization of await Promise.all(authorizations)) {
+        expect(authorization).toBe(`Bearer grant_type=client_credentials&client_id=clientId&client_secret=clientSecret&scope=${expectedScopes}`);
+      }
+      expect(requestCount).toBe(1);
     });
   });
 
@@ -115,7 +108,7 @@ describe("OAuth2 authentication", () => {
       expect(error?.message).toBe("There was an error while retrieving the OAuth2 access token: unauthorized_client - INVALID_CREDENTIALS: Invalid client credentials");
     });
 
-    test("multiple requests", (done) => {
+    test("multiple requests", async () => {
       let requestCount = 0;
 
       let returnResponse: () => void = () => setTimeout(() => returnResponse(), 100);
@@ -141,18 +134,16 @@ describe("OAuth2 authentication", () => {
         integrator: "Worldline",
       };
       const authenticator = new OAuth2Authenticator(configuration);
-      let authorizedCount = 0;
-      for (let i = 0; i < 10; i++) {
-        authenticator.getAuthorization("", "", "", [], "/operations").catch((error) => {
-          expect(error.message).toBe("There was an error while retrieving the OAuth2 access token: unauthorized_client - INVALID_CREDENTIALS: Invalid client credentials");
-          expect(requestCount).toBe(1);
-          authorizedCount++;
-          if (authorizedCount === 10) {
-            done();
-          }
-        });
-      }
+      const results = Array.from({ length: 10 }, () => authenticator.getAuthorization("", "", "", [], "/operations"));
       returnResponse();
+
+      for (const result of await Promise.allSettled(results)) {
+        expect(result.status).toBe("rejected");
+        expect((result as PromiseRejectedResult).reason.message).toBe(
+          "There was an error while retrieving the OAuth2 access token: unauthorized_client - INVALID_CREDENTIALS: Invalid client credentials",
+        );
+      }
+      expect(requestCount).toBe(1);
     });
   });
 
@@ -188,7 +179,7 @@ describe("OAuth2 authentication", () => {
       expect(requestCount).toBe(2);
     });
 
-    test("multiple requests", (done) => {
+    test("multiple requests", async () => {
       let requestCount = 0;
 
       let returnResponse: () => void = () => setTimeout(() => returnResponse(), 100);
@@ -214,18 +205,13 @@ describe("OAuth2 authentication", () => {
         integrator: "Worldline",
       };
       const authenticator = new OAuth2Authenticator(configuration);
-      let authorizedCount = 0;
-      for (let i = 0; i < 10; i++) {
-        authenticator.getAuthorization("", "", "", [], "/operations").then((authorization) => {
-          expect(authorization).toBe("Bearer accessToken");
-          expect(requestCount).toBe(1);
-          authorizedCount++;
-          if (authorizedCount === 10) {
-            done();
-          }
-        });
-      }
+      const authorizations = Array.from({ length: 10 }, () => authenticator.getAuthorization("", "", "", [], "/operations"));
       returnResponse();
+
+      for (const authorization of await Promise.all(authorizations)) {
+        expect(authorization).toBe("Bearer accessToken");
+      }
+      expect(requestCount).toBe(1);
     });
   });
 

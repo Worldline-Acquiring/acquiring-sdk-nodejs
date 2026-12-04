@@ -1,10 +1,8 @@
 import * as sdk from "../../src";
 import { Client } from "../../src/model";
 
-// eslint-disable-next-line @typescript-eslint/no-var-requires
+// eslint-disable-next-line @typescript-eslint/no-require-imports
 export const config = require("../config.json");
-
-jest.setTimeout(60 * 1000);
 
 const client = sdk.init({
   host: config.apiEndpoint.host,

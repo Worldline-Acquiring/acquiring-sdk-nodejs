@@ -1,3 +1,4 @@
+import { describe, expect, test } from "vitest";
 import { randomUUID } from "crypto";
 import { assertSuccess } from "../../src";
 import { SdkApiError, SdkBinaryResponse, SdkResponse } from "../../src/model";
@@ -11,9 +12,6 @@ interface ErrorResponse {
   errorId: string;
 }
 
-/**
- * @group unit:index
- */
 describe("assertSuccess", () => {
   describe("SdkResponse", () => {
     test("isSuccess", () => {
@@ -42,7 +40,7 @@ describe("assertSuccess", () => {
       };
       try {
         assertSuccess(response);
-        fail("expected an error");
+        expect.fail("expected an error");
       } catch (e) {
         const error = e as SdkApiError<ErrorResponse>;
         expect(error.message).toBe("the Worldline Acquiring platform returned an error response");
@@ -83,7 +81,7 @@ describe("assertSuccess", () => {
       };
       try {
         assertSuccess(response);
-        fail("expected an error");
+        expect.fail("expected an error");
       } catch (e) {
         const error = e as SdkApiError<ErrorResponse>;
         expect(error.message).toBe("the Worldline Acquiring platform returned an error response");
