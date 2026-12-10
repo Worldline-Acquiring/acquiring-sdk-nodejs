@@ -68,6 +68,7 @@ export interface ApiActionResponse {
 
 export interface ApiActionResponseForRefund {
   additionalResponseData?: AdditionalResponseData | null;
+  authorizationCode?: string | null;
   operationId?: string | null;
   refund?: ApiRefundSummaryForResponse | null;
   responder?: string | null;
