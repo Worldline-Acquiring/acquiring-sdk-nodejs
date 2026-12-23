@@ -1,4 +1,3 @@
-import * as _ from "lodash";
 import { ObfuscationRule, SdkContext } from "../model";
 
 const REPLACECHAR = "*";
@@ -6,7 +5,7 @@ const INDENT = 2;
 
 const ALL: ObfuscationRule = (value) => {
   const l = value.length;
-  return _.padStart("", l, REPLACECHAR);
+  return "".padStart(l, REPLACECHAR);
 };
 
 /**
@@ -15,8 +14,11 @@ const ALL: ObfuscationRule = (value) => {
 export function allButLast(count: number): ObfuscationRule {
   const rule: ObfuscationRule = (value) => {
     const l = value.length;
+    if (l <= count) {
+      return "".padStart(l, REPLACECHAR);
+    }
     const end = value.substring(l - count);
-    return _.padStart(end, l, REPLACECHAR);
+    return end.padStart(l, REPLACECHAR);
   };
   return rule;
 }
@@ -34,8 +36,11 @@ export function all(): ObfuscationRule {
 export function allButFirst(count: number): ObfuscationRule {
   const rule: ObfuscationRule = (value) => {
     const l = value.length;
+    if (l <= count) {
+      return "".padEnd(l, REPLACECHAR);
+    }
     const start = value.substring(0, count);
-    return _.padEnd(start, l, REPLACECHAR);
+    return start.padEnd(l, REPLACECHAR);
   };
   return rule;
 }
@@ -46,7 +51,7 @@ export function allButFirst(count: number): ObfuscationRule {
 export function withFixedLength(count: number): ObfuscationRule {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const rule: ObfuscationRule = (_value) => {
-    return _.padEnd("", count, REPLACECHAR);
+    return "".padEnd(count, REPLACECHAR);
   };
   return rule;
 }
@@ -70,7 +75,7 @@ function applyObfuscationRules(json: unknown, obfuscationRules: ObfuscationRules
   }
   const entries = Object.entries(json).map(([key, value]) => {
     const newValue =
-      value !== null && typeof value === "object"
+      value === null || typeof value === "object"
         ? applyObfuscationRules(value, obfuscationRules, toLowerCase)
         : applyObfuscationRule(value, obfuscationRules[obfuscationRuleKey(key, toLowerCase)]);
     return [key, newValue];
@@ -103,12 +108,27 @@ export function getObfuscated(input: any, context: SdkContext, caseInsensitive =
   obfuscationRules[obfuscationRuleKey("cardNumber", caseInsensitive)] = allButLast(4);
   obfuscationRules[obfuscationRuleKey("cardSecurityCode", caseInsensitive)] = all();
   obfuscationRules[obfuscationRuleKey("city", caseInsensitive)] = all();
+  obfuscationRules[obfuscationRuleKey("countrySubdivisionCode", caseInsensitive)] = all();
   obfuscationRules[obfuscationRuleKey("cryptogram", caseInsensitive)] = allButFirst(4);
+  obfuscationRules[obfuscationRuleKey("customerServiceEmail", caseInsensitive)] = all();
+  obfuscationRules[obfuscationRuleKey("customerServicePhoneNumber", caseInsensitive)] = all();
+  obfuscationRules[obfuscationRuleKey("encryptedPinBlock", caseInsensitive)] = withFixedLength(8);
   obfuscationRules[obfuscationRuleKey("expiryDate", caseInsensitive)] = allButLast(4);
+  obfuscationRules[obfuscationRuleKey("keySerialNumber", caseInsensitive)] = withFixedLength(8);
+  obfuscationRules[obfuscationRuleKey("latitude", caseInsensitive)] = all();
+  obfuscationRules[obfuscationRuleKey("longitude", caseInsensitive)] = all();
+  obfuscationRules[obfuscationRuleKey("merchantCity", caseInsensitive)] = all();
+  obfuscationRules[obfuscationRuleKey("merchantName", caseInsensitive)] = all();
   obfuscationRules[obfuscationRuleKey("name", caseInsensitive)] = all();
   obfuscationRules[obfuscationRuleKey("paymentAccountReference", caseInsensitive)] = allButFirst(6);
   obfuscationRules[obfuscationRuleKey("postalCode", caseInsensitive)] = all();
+  obfuscationRules[obfuscationRuleKey("randomValue", caseInsensitive)] = withFixedLength(8);
+  obfuscationRules[obfuscationRuleKey("retailerName", caseInsensitive)] = all();
   obfuscationRules[obfuscationRuleKey("stateCode", caseInsensitive)] = all();
+  obfuscationRules[obfuscationRuleKey("taxId", caseInsensitive)] = all();
+  obfuscationRules[obfuscationRuleKey("track2Data", caseInsensitive)] = withFixedLength(8);
+  obfuscationRules[obfuscationRuleKey("value", caseInsensitive)] = all();
+  obfuscationRules[obfuscationRuleKey("zonePinKeyId", caseInsensitive)] = withFixedLength(8);
 
   // headers
   obfuscationRules[obfuscationRuleKey("Authorization", caseInsensitive)] = withFixedLength(8);

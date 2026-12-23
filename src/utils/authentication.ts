@@ -67,7 +67,6 @@ export class OAuth2Authenticator implements Authenticator {
     }
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   async getAuthorization(_method: string, _contentType: string, _date: string, _headers: Header[], path: string): Promise<string> {
     const currentTime = new Date().getTime();
     const tokenType = this.tokenTypeMapper(path);

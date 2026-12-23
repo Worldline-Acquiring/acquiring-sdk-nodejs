@@ -1,10 +1,12 @@
 import { beforeEach, describe, expect, test } from "vitest";
 import * as http from "http";
-import * as _ from "lodash";
 import * as obfuscate from "../../../src/utils/obfuscate";
 import { ObfuscationRule, SdkContext } from "../../../src/model";
 import { newSdkContext } from "../../../src/utils/context";
 
+/**
+ * @group unit:obfuscate
+ */
 describe("obfuscate.getObfuscated", () => {
   let sdkContext: SdkContext;
 
@@ -70,7 +72,7 @@ describe("obfuscate.getObfuscated", () => {
     expected.cardPaymentData.cardData.cardNumber = "123456******3456";
     expected.cardPaymentData.cardData.expiryDate = "**2024";
 
-    const obfuscationRule: ObfuscationRule = (value) => value.substring(0, 6) + _.padStart("", 6, "*") + value.substring(12);
+    const obfuscationRule: ObfuscationRule = (value) => value.substring(0, 6) + "".padStart(6, "*") + value.substring(12);
     sdkContext.getObfuscationRules().cardNumber = obfuscationRule;
 
     expect(obfuscate.getObfuscated(body, sdkContext)).toBe(JSON.stringify(expected, null, 2));

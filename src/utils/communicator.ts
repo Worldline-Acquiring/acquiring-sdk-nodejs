@@ -1,5 +1,3 @@
-/* eslint-disable @typescript-eslint/no-non-null-assertion */
-
 import * as _ from "lodash";
 import { IncomingMessage } from "http";
 import { RequestOptions } from "https";
